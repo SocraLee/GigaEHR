@@ -1,0 +1,31 @@
+# Rhabdomyolysis diagnosis, MIMIC-IV 3.1 (cohort and events from MEDS).
+# t0 = admission time. Cohort: admissions with the index lab drawn in [t0, t0+24h], planned admissions excluded.
+# Train + tuning negatives capped at 4 per positive; sealed = the whole held-out split.
+# Label: POS if this admission carries the disease ICD code.
+# Data: observations up to t0+24h, actions before t0.
+# Validation metric: AUROC; set search.val_metric to bacc for balanced accuracy.
+# Build: python -m harness.dataset.data_adaptors.mimic.diagnosis --config experiments/configs/rhabdo_dx_v31_auroc.yaml \
+#            --out experiments/cache/dataset_v31_rhabdo_dx --neg-ratio 4 \
+#            --exclude-admission-types "SURGICAL SAME DAY ADMISSION,ELECTIVE"
+name: rhabdo-dx-v31-auroc
+cohort:
+  disease: rhabdo
+  meds_db: data/mimic_3.1_meds_reader
+  raw_mimic: ""
+  dataset_dir: experiments/cache/dataset_v31_rhabdo_dx
+  year_exclude_bucket: ""
+  year_include: []
+  decisions: [NEG, POS]
+  features: [age, is_female]           # scalar columns; everything else comes from the event pool
+  raw_pool: true
+  recall_strategies: [stat, llm]
+  context_top_n: 60                    # number of recalled candidates
+  obs_window_h: 24                     # observations used up to t0+24h
+  label_window_h: 24                   # index lab drawn in [t0, t0+24h]
+  index_def: "t0 = admittime; cohort = admissions with an index lab (creatine kinase) in [t0, t0+24h]"
+  label_def: "rhabdomyolysis diagnosis: this admission has an index creatine kinase drawn in its first 24 hours; based on the available data, does this patient have rhabdomyolysis?"
+split:
+  kind: predefined
+  seed: 42
+methods: [gigaehr]
+search: {val_metric: auroc, beam: 3, max_steps: 60, patience: 60}

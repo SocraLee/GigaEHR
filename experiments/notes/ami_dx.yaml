@@ -1,0 +1,26 @@
+lead: >-
+  Every patient in this cohort had troponin T measured in the first 24 hours. In our data a troponin T result reported
+  as below the assay's reporting limit (< 0.01 ng/mL) is stored without a number: it leaves no row in the PATIENT DATA,
+  and the inputs computed from 'lab: Troponin T' come out MISSING or 0. Read those inputs as follows.
+items:
+  - inputs:
+      - "lab: Troponin T"
+      - ami_trop_t_max_24h
+      - ami_trop_t_absolute_excursion_24h
+      - ami_trop_t_relative_excursion_24h
+    meaning: >-
+      MISSING means troponin T was measured and no result carried a number, i.e. the results were below the reporting
+      limit. It does NOT mean that troponin was not measured.
+  - inputs:
+      - ami_trop_t_count_24h
+    meaning: >-
+      counts results with a number only. 0 means no result with a number, not that no test was done.
+  - inputs:
+      - ami_trop_t_rise_toward_index_24h
+    meaning: >-
+      MISSING means fewer than two results with a number in the 24-hour window, so no change could be computed.
+  - inputs:
+      - ami_trop_t_alt_max_24h
+    meaning: >-
+      read from a second copy of troponin T kept in ICU charting ('lab: Troponin-T'), which only some patients have.
+      MISSING means there is no such copy; it says nothing about the troponin level.

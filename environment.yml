@@ -1,0 +1,21 @@
+# Project conda environment for GigaEHR.
+#
+# Create / update:
+#     conda env create -f environment.yml            # first time
+#     conda env update -f environment.yml --prune     # after edits
+#
+# conda-forge provides python and pip, pip installs requirements.txt. `harness` is not
+# pip-installed: run from the repository root or set PYTHONPATH.
+#
+# Activate, then run experiments:
+#     conda activate gigaehr
+#     python experiments/run.py experiments/configs/<task>.yaml
+name: gigaehr
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.13
+  - pip
+  - pip:
+      - -r requirements.txt      # pinned versions

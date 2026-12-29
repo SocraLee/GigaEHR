@@ -1,0 +1,26 @@
+lead: >-
+  Every patient in this cohort had a serum acetaminophen level measured in the first 24 hours. In our data an
+  acetaminophen result reported as negative or below the assay's reporting limit is stored without a number (the lowest
+  numeric level in our data is 5 ug/mL): it leaves no row in the PATIENT DATA, and the inputs computed from 'lab:
+  Acetaminophen' come out MISSING or 0. Read those inputs as follows.
+items:
+  - inputs:
+      - "lab: Acetaminophen"
+      - peak_apap_24h
+      - raw_index_apap_max_24h_v4
+      - rebuilt_apap_peak_24h
+      - sequence_peak_apap_24h
+      - verified_apap_peak_24h
+    meaning: >-
+      MISSING means the level was measured and no result carried a number, i.e. no quantifiable acetaminophen. It does
+      NOT mean that the level was not measured.
+  - inputs:
+      - recent_index_apap_exists_24h
+      - apap_assay_event_count_24h
+    meaning: >-
+      look at results with a number only. 0 means no result with a number, not that no assay was done.
+  - inputs:
+      - stx3_peak_24h
+    meaning: >-
+      read from a separate record stream ('lab: STX3') that only a minority of patients have. MISSING means that stream
+      has no record; it says nothing about the acetaminophen level.

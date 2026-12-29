@@ -1,0 +1,6 @@
+{
+  "my_slides": {
+    "development_manifest": "/path/to/slides_development.parquet",
+    "sealed_manifest": "/path/to/slides_sealed.parquet"
+  }
+}

@@ -1,0 +1,35 @@
+# EHRSHOT lab_anemia, k = 16, replicate 0.
+# One case per row of labels.parquet. Train / validation = the benchmark's k-shot sample, sealed = the held-out split.
+# Label (hemoglobin / hematocrit): positive = severity 1, 2 or 3; negative = normal (0).
+# Build: python -m harness.dataset.data_adaptors.ehrshot.benchmark --task lab_anemia --k 16 --replicate 0 --out data/ehrshot/dataset/ehrshot_lab_anemia_k16
+name: ehrshot_lab_anemia_k16
+cohort:
+  disease: ehrshot_lab_anemia
+  dataset_dir: data/ehrshot/dataset/ehrshot_lab_anemia_k16
+  decisions: ["negative", "positive"]
+  features: [age, is_female]
+  raw_pool: true
+  recall_strategies: [stat, xgboost, l1, llm]
+  context_top_n: 20
+  context_min_support: 3    # min train + validation cases with the feature
+  obs_window_h: 0
+  index_def: "case = EHRSHOT dp (subject_id, prediction_time); one labels.parquet row"
+  label_def: >-
+    EHRSHOT lab_anemia: predict whether the patient's next hemoglobin/hematocrit result is ABNORMAL (anemia). Binary: positive=any non-normal severity, negative=normal. Prediction immediately before the result.
+    NOTE: this is a FEW-SHOT setting - only k=16 shots per class are labelled (32 train and 32 dev cases in total). Treat any performance feedback measured on train/dev critically: with this few cases it is noisy and only indicative, so weigh it against clinical knowledge rather than following it blindly.
+  data_capabilities:
+    conditions:   "Dated SNOMED/ICD condition history (observation, strictly <t0)."
+    measurements: "Dated LOINC labs/vitals with repeated numeric values (observation, strictly <t0)."
+    medications:  "Dated RxNorm drug exposures (action, strictly <t0)."
+    procedures:   "Dated CPT/HCPCS/ICD-PCS procedures (action, strictly <t0)."
+  recall_prompt_addendum: >-
+    EHRSHOT stores clinical concepts under OMOP vocabularies (SNOMED, LOINC, RxNorm) as standard
+    descriptions and source codes. For each clinical signal emit multiple equivalent search terms as
+    separate concepts: natural-language name, standard abbreviation, LOINC/RxNorm/SNOMED code when known,
+    and common synonyms. Do not invent a code you do not know.
+split:
+  kind: predefined
+  seed: 42
+methods: [gigaehr]
+search: {max_steps: 60, patience: 60, variant: from-scratch, feature_budget: 0, beam: 3,
+         val_metric: auroc}
